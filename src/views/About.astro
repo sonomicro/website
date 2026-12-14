@@ -1,0 +1,275 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getPage, getTeam } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+interface AboutData {
+  title: string;
+  description?: string;
+  lead?: string;
+  image?: string;
+  imageAlt?: string;
+  facts?: { value: string; label: string }[];
+  sdgs?: { heading: string; items: { number: number; title: string }[] };
+}
+
+const { lang } = Astro.props;
+const page = await getPage(lang, 'about');
+const d = page.data as unknown as AboutData;
+const { Content } = await render(page);
+const team = await getTeam(lang);
+const teamPage = (await getPage(lang, 'team')).data as { title: string; lead?: string };
+const sdgColors: Record<number, string> = { 6: '#26bde2', 9: '#fd6925', 12: '#bf8b2e' };
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <PageHero title={d.title} lead={d.lead} />
+
+  {
+    d.facts && (
+      <section class="facts">
+        <div class="container facts__grid">
+          {d.facts.map((f, i) => (
+            <div class="fact" data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+              <span class="fact__value">{f.value}</span>
+              <span class="fact__label">{f.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container about">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        d.image && (
+          <div class="about__media" data-reveal>
+            <img src={d.image} alt={d.imageAlt ?? ''} loading="lazy" />
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    d.sdgs && (
+      <section class="section section--alt">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <h2>{d.sdgs.heading}</h2>
+          </div>
+          <div class="grid grid--3">
+            {d.sdgs.items.map((s, i) => (
+              <div class="sdg" data-reveal style={`--reveal-delay:${i * 0.08}s; --sdg:${sdgColors[s.number] ?? 'var(--c-cyan-ink)'}`}>
+                <span class="sdg__num">{s.number}</span>
+                <span class="sdg__title">{s.title}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--row" data-reveal>
+        <div>
+          <p class="eyebrow">{t(lang, 'nav.team')}</p>
+          <h2>{teamPage.title}</h2>
+        </div>
+        <a href={href(lang, '/team/')} class="link-arrow">{t(lang, 'team.meet')} <Icon name="arrow" /></a>
+      </div>
+      <ul class="faces">
+        {
+          team.map(({ entry, slug }) => (
+            <li>
+              <a href={href(lang, `/team/${slug}/`)}>
+                <img src={entry.data.photo} alt="" loading="lazy" />
+                <span>
+                  <strong>{entry.data.name}</strong>
+                  <small>{entry.data.role}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand
+    heading={t(lang, 'cta.knowMore')}
+    text={t(lang, 'cta.knowMoreText')}
+    button={t(lang, 'nav.contact')}
+    url={href(lang, '/contact/')}
+  />
+</Layout>
+
+<style>
+  .facts {
+    margin-top: -3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .facts__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--c-line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    padding: 0;
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 2rem clamp(1.5rem, 3vw, 2.5rem);
+    background: #fff;
+  }
+
+  .fact__value {
+    font-family: var(--f-head);
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    letter-spacing: -0.03em;
+    color: var(--c-deep);
+    line-height: 1;
+  }
+
+  .fact__label {
+    color: var(--c-muted);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .about__media {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+
+  .about__media img {
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sdg {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: #fff;
+    border: 1px solid var(--c-line);
+  }
+
+  .sdg__num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: var(--sdg);
+    color: #fff;
+    font-family: var(--f-head);
+    font-weight: 800;
+    font-size: 1.75rem;
+  }
+
+  .sdg__title {
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .faces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .faces a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .faces a:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow);
+  }
+
+  .faces img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .faces span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .faces strong {
+    font-family: var(--f-head);
+  }
+
+  .faces small {
+    color: var(--c-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 900px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+
+    .about__media {
+      position: static;
+      max-width: 520px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .facts__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

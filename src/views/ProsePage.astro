@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import { getPage } from '../lib/content';
+import { formatDate, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  name: string;
+}
+
+const { lang, name } = Astro.props;
+const page = await getPage(lang, name);
+const d = page.data as { title: string; description?: string; updated?: string | Date };
+const { Content } = await render(page);
+const updated = d.updated ? new Date(d.updated) : undefined;
+const updatedLabel = lang === 'is' ? 'Síðast uppfært' : 'Last updated';
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <PageHero title={d.title} lead={updated && `${updatedLabel}: ${formatDate(updated, lang)}`} size="sm" />
+  <section class="section">
+    <div class="container container--narrow prose">
+      <Content />
+    </div>
+  </section>
+</Layout>

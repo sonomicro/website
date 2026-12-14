@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getPage, getTeam } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = (await getPage(lang, 'team')).data as { title: string; description?: string; lead?: string };
+const team = await getTeam(lang);
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <PageHero title={d.title} lead={d.lead} />
+  <section class="section">
+    <div class="container">
+      <ul class="team">
+        {
+          team.map(({ entry, slug }, i) => (
+            <li class="card member" data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+              <div class="member__photo">
+                <img src={entry.data.photo} alt={entry.data.name} loading="lazy" />
+              </div>
+              <div class="member__body">
+                <h2>
+                  <a href={href(lang, `/team/${slug}/`)} class="stretched">
+                    {entry.data.name}
+                  </a>
+                </h2>
+                <p class="member__role">{entry.data.role}</p>
+                <p class="member__summary">{entry.data.summary}</p>
+                <span class="link-arrow">
+                  {t(lang, 'cta.readMore')} <Icon name="arrow" />
+                </span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <CtaBand heading={t(lang, 'cta.knowMore')} text={t(lang, 'cta.knowMoreText')} button={t(lang, 'nav.contact')} url={href(lang, '/contact/')} />
+</Layout>
+
+<style>
+  .team {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .member__photo {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--c-bg-alt);
+  }
+
+  .member__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .member:hover .member__photo img {
+    transform: scale(1.04);
+  }
+
+  .member__body {
+    padding: 1.5rem 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .member h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .member h2 a {
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .member__role {
+    font-family: var(--f-head);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--c-cyan-ink);
+    margin-bottom: 0.85rem;
+  }
+
+  .member__summary {
+    color: var(--c-muted);
+    font-size: 0.97rem;
+    flex: 1;
+  }
+</style>

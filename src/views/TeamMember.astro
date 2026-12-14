@@ -1,0 +1,159 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { getPage, getTeam } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const team = await getTeam(lang);
+const current = team.find((m) => m.slug === slug);
+if (!current) throw new Error(`Unknown team member ${lang}/${slug}`);
+const { entry } = current;
+const { Content } = await render(entry);
+const others = team.filter((m) => m.slug !== slug);
+const teamPage = (await getPage(lang, 'team')).data as { title: string };
+---
+
+<Layout lang={lang} title={entry.data.name} description={entry.data.summary} image={entry.data.photo}>
+  <PageHero eyebrow={teamPage.title} title={entry.data.name} lead={entry.data.role} size="sm" />
+  <section class="section">
+    <div class="container profile">
+      <aside class="profile__aside">
+        <img src={entry.data.photo} alt={entry.data.name} class="profile__photo" />
+        {
+          entry.data.linkedin && (
+            <a href={entry.data.linkedin} class="btn btn--dark" rel="noopener">
+              <Icon name="linkedin" /> {t(lang, 'team.linkedin')}
+            </a>
+          )
+        }
+      </aside>
+      <div>
+        <p class="lead">{entry.data.summary}</p>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section section--alt section--tight">
+    <div class="container">
+      <h2 class="others__title">{t(lang, 'team.others')}</h2>
+      <ul class="others">
+        {
+          others.map(({ entry: m, slug: s }) => (
+            <li>
+              <a href={href(lang, `/team/${s}/`)}>
+                <img src={m.data.photo} alt="" loading="lazy" />
+                <span>
+                  <strong>{m.data.name}</strong>
+                  <small>{m.data.role}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .profile {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+    max-width: 1080px;
+  }
+
+  .profile__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .profile__photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 20%;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .profile .lead {
+    margin-bottom: 2rem;
+  }
+
+  .others__title {
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .others {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+  }
+
+  .others a {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--c-ink);
+    text-decoration: none;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .others a:hover {
+    box-shadow: var(--shadow);
+  }
+
+  .others img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .others span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+
+  .others strong {
+    font-family: var(--f-head);
+  }
+
+  .others small {
+    color: var(--c-muted);
+  }
+
+  @media (max-width: 800px) {
+    .profile {
+      grid-template-columns: 1fr;
+    }
+
+    .profile__aside {
+      position: static;
+      max-width: 320px;
+    }
+  }
+</style>

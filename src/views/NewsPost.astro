@@ -1,0 +1,151 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Waves from '../components/Waves.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { getNews, type NewsEntry } from '../lib/content';
+import { t, href, otherLang, formatDate } from '../i18n/ui';
+
+interface Props {
+  post: NewsEntry;
+}
+
+const { post } = Astro.props;
+const lang = post.data.lang;
+const { Content } = await render(post);
+const more = (await getNews()).filter((p) => p.id !== post.id).slice(0, 3);
+---
+
+<Layout
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.image}
+  altHref={href(otherLang(lang), '/news/')}
+  noAlternate
+  type="article"
+>
+  <article>
+    <header class="post-hero">
+      <Waves />
+      <div class="container container--narrow post-hero__inner">
+        <a href={href(lang, '/news/')} class="post-hero__back">
+          <Icon name="arrow-left" size={18} />
+          {t(lang, 'nav.news')}
+        </a>
+        <h1>{post.data.title}</h1>
+        <p class="post-hero__meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
+          {post.data.author && <span>· {post.data.author}</span>}
+        </p>
+      </div>
+    </header>
+
+    {
+      post.data.image && (
+        <div class="container post-figure-wrap">
+          <img class="post-figure" src={post.data.image} alt={post.data.imageAlt ?? ''} />
+        </div>
+      )
+    }
+
+    <div class="section post-body">
+      <div class="container container--narrow">
+        <p class="lead">{post.data.description}</p>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section class="section section--alt">
+        <div class="container">
+          <div class="section-head section-head--row">
+            <h2>{t(lang, 'news.more')}</h2>
+            <a href={href(lang, '/news/')} class="link-arrow">
+              {t(lang, 'cta.allNews')} <Icon name="arrow" />
+            </a>
+          </div>
+          <div class="grid grid--3">
+            {more.map((p, i) => (
+              <NewsCard post={p} lang={lang} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<style>
+  .post-hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-deep);
+    color: #fff;
+    padding-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 4.5rem));
+    padding-bottom: clamp(7rem, 14vw, 11rem);
+  }
+
+  .post-hero__inner {
+    position: relative;
+  }
+
+  .post-hero h1 {
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .post-hero__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
+    color: var(--c-cyan);
+    text-decoration: none;
+    font-family: var(--f-head);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .post-hero__back:hover {
+    color: #fff;
+  }
+
+  .post-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--c-on-deep-muted);
+    margin: 0;
+  }
+
+  .post-figure-wrap {
+    max-width: 1040px;
+    margin-top: clamp(-9rem, -11vw, -5rem);
+    position: relative;
+  }
+
+  .post-figure {
+    width: 100%;
+    max-height: 560px;
+    object-fit: cover;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    background: #fff;
+  }
+
+  .post-body {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .post-body .lead {
+    margin-bottom: 2rem;
+    color: var(--c-ink);
+    font-weight: 500;
+  }
+</style>

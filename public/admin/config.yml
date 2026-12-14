@@ -1,0 +1,287 @@
+# Decap CMS configuration. Docs: https://decapcms.org/docs/configuration-options/
+#
+# Local editing: run `npm run cms` in one terminal and `npm run dev` in another,
+# then open http://localhost:4321/admin/ – changes are written straight to the files.
+
+backend:
+  name: github
+  repo: OWNER/REPO # TODO: set to the GitHub repository of this site
+  branch: main
+  base_url: https://api.netlify.com
+  auth_endpoint: auth
+
+local_backend: true
+
+site_url: https://www.sonomicro.com
+logo_url: /images/brand/logo.png
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+editor:
+  preview: false
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+# ---------- Reusable field definitions ----------
+x-fields:
+  seo: &seo
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+  simplePage: &simplePage
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Intro text, name: lead, widget: text, required: false }
+  prosePage: &prosePage
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Last updated, name: updated, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, required: false }
+    - { label: Body, name: body, widget: markdown }
+  home: &homeFields
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - label: Hero
+      name: hero
+      widget: object
+      fields:
+        - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+        - { label: Heading, name: heading, widget: string }
+        - { label: Text, name: text, widget: text }
+        - { label: Primary button, name: primaryCta, widget: string }
+        - { label: Badges, name: badges, widget: list, field: { label: Badge, name: badge, widget: string }, required: false }
+        - { label: Secondary button, name: secondaryCta, widget: string }
+    - label: Intro
+      name: intro
+      widget: object
+      fields:
+        - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+        - { label: Heading, name: heading, widget: string }
+        - { label: Text, name: text, widget: text }
+        - { label: Image, name: image, widget: image }
+        - { label: Image description (alt text), name: imageAlt, widget: string, required: false }
+        - { label: Features, name: features, widget: list, field: { label: Feature, name: feature, widget: string } }
+    - label: How it works
+      name: steps
+      widget: object
+      fields:
+        - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+        - { label: Heading, name: heading, widget: string }
+        - label: Steps
+          name: items
+          widget: list
+          fields:
+            - { label: Title, name: title, widget: string }
+            - { label: Text, name: text, widget: text }
+    - label: Services section
+      name: services
+      widget: object
+      fields:
+        - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+        - { label: Heading, name: heading, widget: string }
+    - label: News section
+      name: news
+      widget: object
+      fields:
+        - { label: Eyebrow, name: eyebrow, widget: string, required: false }
+        - { label: Heading, name: heading, widget: string }
+    - label: Partners
+      name: partners
+      widget: object
+      required: false
+      fields:
+        - { label: Heading, name: heading, widget: string }
+        - label: Partners
+          name: items
+          widget: list
+          fields:
+            - { label: Name, name: name, widget: string }
+            - { label: Link, name: url, widget: string, required: false }
+    - label: Call to action
+      name: cta
+      widget: object
+      fields:
+        - { label: Heading, name: heading, widget: string }
+        - { label: Text, name: text, widget: text, required: false }
+        - { label: Button, name: button, widget: string }
+  about: &aboutFields
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Intro text, name: lead, widget: text, required: false }
+    - { label: Image, name: image, widget: image, required: false }
+    - { label: Image description (alt text), name: imageAlt, widget: string, required: false }
+    - label: Key facts
+      name: facts
+      widget: list
+      required: false
+      fields:
+        - { label: Value, name: value, widget: string }
+        - { label: Label, name: label, widget: string }
+    - label: UN Sustainable Development Goals
+      name: sdgs
+      widget: object
+      required: false
+      fields:
+        - { label: Heading, name: heading, widget: string }
+        - label: Goals
+          name: items
+          widget: list
+          fields:
+            - { label: Goal number, name: number, widget: number, value_type: int }
+            - { label: Title, name: title, widget: string }
+    - { label: Body, name: body, widget: markdown }
+  services: &servicesPageFields
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Intro text, name: lead, widget: text, required: false }
+    - { label: Call to action heading, name: ctaHeading, widget: string }
+    - { label: Call to action text, name: ctaText, widget: text, required: false }
+  contact: &contactFields
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Intro text, name: lead, widget: text, required: false }
+    - { label: Thank-you title, name: thanksTitle, widget: string }
+    - { label: Thank-you text, name: thanksText, widget: text }
+  faq: &faqFields
+    - { label: Title, name: title, widget: string }
+    - { label: SEO description, name: description, widget: text, required: false }
+    - { label: Intro text, name: lead, widget: text, required: false }
+    - label: Questions
+      name: items
+      widget: list
+      summary: '{{fields.question}}'
+      fields:
+        - { label: Question, name: question, widget: string }
+        - { label: Answer, name: answer, widget: text }
+  service: &serviceFields
+    - { label: Title, name: title, widget: string }
+    - { label: Summary, name: summary, widget: text, hint: Shown on cards and as the page intro }
+    - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+    - { label: Icon, name: icon, widget: select, options: [sensor, cloud, chip], default: sensor }
+    - { label: Image, name: image, widget: image, required: false }
+    - { label: Image description (alt text), name: imageAlt, widget: string, required: false }
+    - label: Sponsor
+      name: sponsor
+      widget: object
+      required: false
+      collapsed: true
+      fields:
+        - { label: Text, name: text, widget: string }
+        - { label: Logo, name: logo, widget: image }
+        - { label: Link, name: url, widget: string }
+    - { label: Body, name: body, widget: markdown }
+  member: &memberFields
+    - { label: Name, name: name, widget: string }
+    - { label: Role, name: role, widget: string }
+    - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+    - { label: Photo, name: photo, widget: image }
+    - { label: LinkedIn URL, name: linkedin, widget: string, required: false }
+    - { label: Short summary, name: summary, widget: text }
+    - { label: Bio, name: body, widget: markdown }
+
+collections:
+  - name: news
+    label: News
+    label_singular: News post
+    description: News posts are shown on both language versions of the site. Pick the language the post is written in.
+    folder: src/content/news
+    create: true
+    slug: '{{slug}}'
+    sortable_fields: ['date', 'title']
+    summary: '{{date | date("YYYY-MM-DD")}} [{{lang}}] {{title}}'
+    preview_path: 'news/{{slug}}/'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false }
+      - { label: Language, name: lang, widget: select, options: [{ label: Íslenska, value: is }, { label: English, value: en }], default: is }
+      - { label: Summary, name: description, widget: text, hint: Shown on news cards and in search results }
+      - { label: Image, name: image, widget: image, required: false }
+      - { label: Image description (alt text), name: imageAlt, widget: string, required: false }
+      - { label: Author, name: author, widget: string, required: false }
+      - { label: Draft (hidden on the live site), name: draft, widget: boolean, default: false }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: pages_is
+    label: Síður (Íslenska)
+    format: frontmatter
+    files:
+      - { label: Forsíða, name: home, file: src/content/pages/is/home.md, fields: *homeFields }
+      - { label: Um okkur, name: about, file: src/content/pages/is/about.md, fields: *aboutFields }
+      - { label: Þjónusta (yfirlit), name: services, file: src/content/pages/is/services.md, fields: *servicesPageFields }
+      - { label: Teymið (yfirlit), name: team, file: src/content/pages/is/team.md, fields: *simplePage }
+      - { label: Fréttir (yfirlit), name: news, file: src/content/pages/is/news.md, fields: *simplePage }
+      - { label: Spurt og svarað, name: faq, file: src/content/pages/is/faq.md, fields: *faqFields }
+      - { label: Hafðu samband, name: contact, file: src/content/pages/is/contact.md, fields: *contactFields }
+      - { label: Jafnréttis- og sjálfbærnistefna, name: equality, file: src/content/pages/is/equality.md, fields: *prosePage }
+      - { label: Persónuvernd, name: privacy, file: src/content/pages/is/privacy.md, fields: *prosePage }
+
+  - name: pages_en
+    label: Pages (English)
+    format: frontmatter
+    files:
+      - { label: Home, name: home, file: src/content/pages/en/home.md, fields: *homeFields }
+      - { label: About, name: about, file: src/content/pages/en/about.md, fields: *aboutFields }
+      - { label: Services (overview), name: services, file: src/content/pages/en/services.md, fields: *servicesPageFields }
+      - { label: Team (overview), name: team, file: src/content/pages/en/team.md, fields: *simplePage }
+      - { label: News (overview), name: news, file: src/content/pages/en/news.md, fields: *simplePage }
+      - { label: FAQ, name: faq, file: src/content/pages/en/faq.md, fields: *faqFields }
+      - { label: Contact, name: contact, file: src/content/pages/en/contact.md, fields: *contactFields }
+      - { label: Equality and Sustainability Policy, name: equality, file: src/content/pages/en/equality.md, fields: *prosePage }
+      - { label: Privacy, name: privacy, file: src/content/pages/en/privacy.md, fields: *prosePage }
+
+  - name: services_is
+    label: Þjónusta (Íslenska)
+    label_singular: Þjónusta
+    description: Notaðu sama skráarheiti og í ensku útgáfunni svo tungumálaskiptin virki.
+    folder: src/content/services/is
+    create: true
+    slug: '{{slug}}'
+    summary: '{{order}}. {{title}}'
+    fields: *serviceFields
+
+  - name: services_en
+    label: Services (English)
+    label_singular: Service
+    description: Use the same file name as the Icelandic version so the language switch works.
+    folder: src/content/services/en
+    create: true
+    slug: '{{slug}}'
+    summary: '{{order}}. {{title}}'
+    fields: *serviceFields
+
+  - name: team_is
+    label: Teymið (Íslenska)
+    label_singular: Starfsmaður
+    folder: src/content/team/is
+    create: true
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{order}}. {{name}}'
+    fields: *memberFields
+
+  - name: team_en
+    label: Team (English)
+    label_singular: Team member
+    folder: src/content/team/en
+    create: true
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{order}}. {{name}}'
+    fields: *memberFields
+
+  - name: settings
+    label: Settings
+    files:
+      - label: Company & contact details
+        name: site
+        file: src/content/settings/site.json
+        format: json
+        fields:
+          - { label: Company name, name: companyName, widget: string }
+          - { label: Email, name: email, widget: string }
+          - { label: Phone, name: phone, widget: string }
+          - { label: Address (Icelandic), name: address, widget: string }
+          - { label: Address (English), name: addressEn, widget: string }
+          - { label: Map link, name: mapLink, widget: string }
+          - { label: LinkedIn page, name: linkedin, widget: string, required: false }

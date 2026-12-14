@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { getPage } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = (await getPage(lang, 'contact')).data as { thanksTitle: string; thanksText: string };
+---
+
+<Layout lang={lang} title={d.thanksTitle} noindex>
+  <PageHero title={d.thanksTitle} lead={d.thanksText}>
+    <div class="thanks__actions">
+      <a href={href(lang, '/')} class="btn">{t(lang, 'nav.home')} <Icon name="arrow" /></a>
+      <a href={href(lang, '/news/')} class="btn btn--ghost">{t(lang, 'nav.news')}</a>
+    </div>
+  </PageHero>
+</Layout>
+
+<style>
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.5rem;
+  }
+</style>

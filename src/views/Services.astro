@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getPage, getServices } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const page = await getPage(lang, 'services');
+const d = page.data as { title: string; description?: string; lead?: string; ctaHeading: string; ctaText?: string };
+const services = await getServices(lang);
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <PageHero title={d.title} lead={d.lead} />
+  <section class="section">
+    <div class="container grid grid--3">
+      {
+        services.map(({ entry, slug }, i) => (
+          <ServiceCard
+            title={entry.data.title}
+            summary={entry.data.summary}
+            icon={entry.data.icon}
+            url={href(lang, `/services/${slug}/`)}
+            cta={t(lang, 'cta.readMore')}
+            index={i}
+          />
+        ))
+      }
+    </div>
+  </section>
+  <CtaBand heading={d.ctaHeading} text={d.ctaText} button={t(lang, 'nav.contact')} url={href(lang, '/contact/')} />
+</Layout>

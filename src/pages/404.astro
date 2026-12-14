@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<Layout lang="is" title="Síða fannst ekki / Page not found" noAlternate noindex altHref="/en/">
+  <PageHero eyebrow="404" title="Síða fannst ekki" lead="Page not found. The page may have moved after our website was redesigned.">
+    <div class="nf__actions">
+      <a href="/" class="btn">Forsíða</a>
+      <a href="/en/" class="btn btn--ghost">English home</a>
+    </div>
+  </PageHero>
+</Layout>
+
+<style>
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2.5rem;
+  }
+</style>

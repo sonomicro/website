@@ -1,0 +1,64 @@
+---
+interface Props {
+  class?: string;
+  width?: number;
+  height?: number;
+  cx?: number;
+  cy?: number;
+  fit?: 'slice' | 'meet';
+}
+const { class: className, width = 1200, height = 800, cx = 985, cy = 400, fit = 'slice' } = Astro.props;
+const step = Math.max(width, height) / 11;
+const rings = Array.from({ length: 9 }, (_, i) => step * 0.9 + i * step);
+---
+
+<svg
+  class:list={['waves', className]}
+  viewBox={`0 0 ${width} ${height}`}
+  preserveAspectRatio={`xMidYMid ${fit}`}
+  aria-hidden="true"
+  style={`--cx:${cx}px;--cy:${cy}px`}
+>
+  <defs>
+    <radialGradient id={`waves-fade-${cx}-${cy}`} gradientUnits="userSpaceOnUse" cx={cx} cy={cy} r={rings.at(-1)}>
+      <stop offset="0" stop-color="#00c8ff" stop-opacity="0.5"></stop>
+      <stop offset="1" stop-color="#00c8ff" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <g fill="none" stroke={`url(#waves-fade-${cx}-${cy})`} stroke-width="1.2">
+    {rings.map((r, i) => <circle cx={cx} cy={cy} r={r} style={`--i:${i}`} />)}
+  </g>
+</svg>
+
+<style>
+  .waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .waves circle {
+      transform-origin: var(--cx) var(--cy);
+      transform-box: view-box;
+      animation: pulse 6s ease-out infinite;
+      animation-delay: calc(var(--i) * -0.66s);
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.15);
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,424 @@
+---
+import Icon from './Icon.astro';
+import { getServices } from '../lib/content';
+import { t, href, stripLang, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+}
+
+const { lang, altHref } = Astro.props;
+const services = await getServices(lang);
+const current = stripLang(Astro.url.pathname);
+const isActive = (path: string) => (path === '/' ? current === '/' : current.startsWith(path));
+
+const nav = [
+  { label: t(lang, 'nav.news'), path: '/news/' },
+  { label: t(lang, 'nav.about'), path: '/about/' },
+  { label: t(lang, 'nav.team'), path: '/team/' },
+  { label: t(lang, 'nav.faq'), path: '/faq/' },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a href={href(lang, '/')} class="site-header__logo" aria-label="SonoMicro">
+      <img src="/images/brand/logo.png" alt="SonoMicro" width="1024" height="185" />
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li class="site-nav__item has-sub">
+          <a
+            href={href(lang, '/services/')}
+            class:list={['site-nav__link', { 'is-active': isActive('/services/') }]}
+          >
+            {t(lang, 'nav.services')}
+            <Icon name="chevron" size={16} class="site-nav__chev" />
+          </a>
+          <div class="site-nav__sub">
+            <ul>
+              {
+                services.map(({ entry, slug }) => (
+                  <li>
+                    <a href={href(lang, `/services/${slug}/`)}>
+                      <span class="site-nav__sub-icon">
+                        <Icon name={entry.data.icon} size={22} />
+                      </span>
+                      <span>
+                        <strong>{entry.data.title}</strong>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </li>
+        {
+          nav.map((item) => (
+            <li class="site-nav__item">
+              <a
+                href={href(lang, item.path)}
+                class:list={['site-nav__link', { 'is-active': isActive(item.path) }]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="site-nav__actions">
+        <a href={altHref} class="site-nav__lang" hreflang={lang === 'is' ? 'en' : 'is'}>
+          <Icon name="globe" size={18} />
+          {t(lang, 'nav.switch')}
+        </a>
+        <a href={href(lang, '/contact/')} class="btn site-nav__cta">{t(lang, 'nav.contact')}</a>
+      </div>
+    </nav>
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-controls="site-nav"
+      aria-expanded="false"
+      data-nav-toggle
+    >
+      <span class="visually-hidden">{t(lang, 'nav.menu')}</span>
+      <Icon name="menu" class="icon-open" />
+      <Icon name="close" class="icon-close" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    color: #fff;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .site-header.is-scrolled,
+  .site-header.is-open {
+    background: rgb(5 39 51 / 0.92);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .site-header__logo img {
+    height: 30px;
+    width: auto;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav__item {
+    position: relative;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    color: rgb(255 255 255 / 0.86);
+    text-decoration: none;
+    font-family: var(--f-head);
+    font-weight: 600;
+    font-size: 0.97rem;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    color: #fff;
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .site-nav__link {
+    position: relative;
+  }
+
+  .site-nav__link.is-active::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.1rem;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--c-cyan);
+  }
+
+  :global(.site-nav__chev) {
+    transition: transform 0.2s ease;
+  }
+
+  .has-sub:hover :global(.site-nav__chev),
+  .has-sub:focus-within :global(.site-nav__chev) {
+    transform: rotate(180deg);
+  }
+
+  .site-nav__sub {
+    position: absolute;
+    top: 100%;
+    left: -0.5rem;
+    padding-top: 0.6rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0.2s;
+  }
+
+  .has-sub:hover .site-nav__sub,
+  .has-sub:focus-within .site-nav__sub {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .site-nav__sub ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem;
+    min-width: 290px;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .site-nav__sub a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 10px;
+    color: var(--c-ink);
+    text-decoration: none;
+    font-family: var(--f-head);
+  }
+
+  .site-nav__sub a:hover {
+    background: var(--c-bg-alt);
+  }
+
+  .site-nav__sub strong {
+    font-weight: 700;
+    font-size: 0.97rem;
+  }
+
+  .site-nav__sub-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--c-cyan-soft);
+    color: var(--c-cyan-ink);
+  }
+
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .site-nav__lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: rgb(255 255 255 / 0.8);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .site-nav__lang:hover {
+    color: #fff;
+  }
+
+  .site-nav__cta {
+    padding: 0.7rem 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .site-header__toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.5rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .site-header__toggle :global(.icon-close) {
+    display: none;
+  }
+
+  .is-open .site-header__toggle :global(.icon-open) {
+    display: none;
+  }
+
+  .is-open .site-header__toggle :global(.icon-close) {
+    display: block;
+  }
+
+  @media (max-width: 1020px) {
+    .site-header__toggle {
+      display: inline-flex;
+    }
+
+    .site-nav {
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 1.5rem var(--gutter) 2rem;
+      background: var(--c-deep-2);
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0.25s;
+    }
+
+    .is-open .site-nav {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+
+    .site-nav__list {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .site-nav__link {
+      width: 100%;
+      padding: 0.95rem 0;
+      font-size: 1.35rem;
+      border-radius: 0;
+      border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    }
+
+    .site-nav__link:hover,
+    .site-nav__link.is-active {
+      background: none;
+      box-shadow: none;
+      color: var(--c-cyan);
+    }
+
+    :global(.site-nav__chev) {
+      display: none;
+    }
+
+    .site-nav__sub {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      padding: 0.25rem 0 0.75rem;
+    }
+
+    .site-nav__sub ul {
+      background: none;
+      box-shadow: none;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .site-nav__sub a {
+      color: rgb(255 255 255 / 0.85);
+      padding: 0.55rem 0;
+    }
+
+    .site-nav__sub a:hover {
+      background: none;
+      color: #fff;
+    }
+
+    .site-nav__sub-icon {
+      width: 34px;
+      height: 34px;
+      background: rgb(0 200 255 / 0.12);
+      color: var(--c-cyan);
+    }
+
+    .site-nav__actions {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+
+    .site-nav__cta {
+      padding: 1rem;
+    }
+
+    .site-nav__lang {
+      justify-content: center;
+    }
+  }
+</style>

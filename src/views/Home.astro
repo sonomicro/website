@@ -1,0 +1,565 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Waves from '../components/Waves.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getPage, getServices, getNews } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+interface HomeData {
+  title: string;
+  description?: string;
+  hero: {
+    eyebrow?: string;
+    heading: string;
+    text: string;
+    primaryCta: string;
+    secondaryCta: string;
+    badges?: string[];
+  };
+  intro: {
+    eyebrow?: string;
+    heading: string;
+    text: string;
+    image: string;
+    imageAlt?: string;
+    features: string[];
+  };
+  steps: { eyebrow?: string; heading: string; items: { title: string; text: string }[] };
+  services: { eyebrow?: string; heading: string };
+  news: { eyebrow?: string; heading: string };
+  partners?: { heading: string; items: { name: string; url?: string }[] };
+  cta: { heading: string; text?: string; button: string };
+}
+
+const { lang } = Astro.props;
+const page = await getPage(lang, 'home');
+const d = page.data as unknown as HomeData;
+const services = await getServices(lang);
+const news = (await getNews()).slice(0, 3);
+const stepIcons = ['clamp', 'wave', 'signal', 'chart'] as const;
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <section class="hero">
+    <img
+      class="hero__img"
+      src="/images/site/hero-render.webp"
+      alt=""
+      width="1800"
+      height="850"
+      fetchpriority="high"
+    />
+    <Waves class="hero__waves" width={1800} height={850} cx={1330} cy={330} fit="meet" />
+    <div class="container hero__inner">
+      <div class="hero__content">
+        {d.hero.eyebrow && <p class="eyebrow">{d.hero.eyebrow}</p>}
+        <h1>{d.hero.heading}</h1>
+        <p class="hero__text">{d.hero.text}</p>
+        <div class="hero__actions">
+          <a href={href(lang, '/contact/')} class="btn">{d.hero.primaryCta} <Icon name="arrow" /></a>
+          <a href={href(lang, '/services/')} class="btn btn--ghost">{d.hero.secondaryCta}</a>
+        </div>
+        {
+          d.hero.badges && (
+            <ul class="hero__badges">
+              {d.hero.badges.map((b) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  {b}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section intro">
+    <div class="container intro__grid">
+      <div class="intro__media" data-reveal>
+        <img src={d.intro.image} alt={d.intro.imageAlt ?? ''} width="1200" height="1230" loading="lazy" />
+        <div class="intro__live" aria-hidden="true">
+          <span class="intro__live-dot"></span>
+          <svg viewBox="0 0 120 36" class="intro__spark">
+            <path
+              d="M0 26 C10 24 14 12 24 14 S38 30 48 24 S62 6 74 10 S90 26 100 20 S112 8 120 10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"></path>
+          </svg>
+          <span>Live</span>
+        </div>
+      </div>
+      <div class="intro__text" data-reveal style="--reveal-delay:.1s">
+        {d.intro.eyebrow && <p class="eyebrow">{d.intro.eyebrow}</p>}
+        <h2>{d.intro.heading}</h2>
+        <p class="lead">{d.intro.text}</p>
+        <ul class="checklist">
+          {
+            d.intro.features.map((f) => (
+              <li>
+                <span class="checklist__icon">
+                  <Icon name="check" size={16} />
+                </span>
+                <span>{f}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <a href={href(lang, '/about/')} class="link-arrow">{t(lang, 'nav.about')} <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep steps">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        {d.steps.eyebrow && <p class="eyebrow">{d.steps.eyebrow}</p>}
+        <h2>{d.steps.heading}</h2>
+      </div>
+      <ol class="steps__list">
+        {
+          d.steps.items.map((s, i) => (
+            <li class="steps__item" data-reveal style={`--reveal-delay:${i * 0.1}s`}>
+              <div class="steps__top">
+                <span class="steps__icon">
+                  <Icon name={stepIcons[i % stepIcons.length]} size={26} />
+                </span>
+                <span class="steps__num">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--row" data-reveal>
+        <div>
+          {d.services.eyebrow && <p class="eyebrow">{d.services.eyebrow}</p>}
+          <h2>{d.services.heading}</h2>
+        </div>
+        <a href={href(lang, '/services/')} class="link-arrow">{t(lang, 'cta.allServices')} <Icon name="arrow" /></a>
+      </div>
+      <div class="grid grid--3">
+        {
+          services.map(({ entry, slug }, i) => (
+            <ServiceCard
+              title={entry.data.title}
+              summary={entry.data.summary}
+              icon={entry.data.icon}
+              url={href(lang, `/services/${slug}/`)}
+              cta={t(lang, 'cta.readMore')}
+              index={i}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    d.partners && d.partners.items.length > 0 && (
+      <section class="partners">
+        <div class="container partners__inner">
+          <p class="partners__heading">{d.partners.heading}</p>
+          <ul class="partners__list">
+            {d.partners.items.map((p) => (
+              <li>{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    news.length > 0 && (
+      <section class="section section--alt">
+        <div class="container">
+          <div class="section-head section-head--row" data-reveal>
+            <div>
+              {d.news.eyebrow && <p class="eyebrow">{d.news.eyebrow}</p>}
+              <h2>{d.news.heading}</h2>
+            </div>
+            <a href={href(lang, '/news/')} class="link-arrow">
+              {t(lang, 'cta.allNews')} <Icon name="arrow" />
+            </a>
+          </div>
+          <div class="grid grid--3">
+            {news.map((post, i) => (
+              <NewsCard post={post} lang={lang} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand heading={d.cta.heading} text={d.cta.text} button={d.cta.button} url={href(lang, '/contact/')} />
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-height: min(100svh, 880px);
+    display: flex;
+    align-items: center;
+    background: #083747;
+    color: #fff;
+    padding-top: var(--header-h);
+  }
+
+  .hero__img,
+  .hero :global(.hero__waves) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 1800 / 850;
+    inset: 0 0 auto auto;
+  }
+
+  .hero__inner {
+    position: relative;
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  .hero__content {
+    max-width: 640px;
+  }
+
+  .hero h1 {
+    margin-bottom: 1.5rem;
+  }
+
+  .hero :global(.eyebrow) {
+    color: var(--c-cyan);
+  }
+
+  .hero__text {
+    font-size: clamp(1.15rem, 1.7vw, 1.35rem);
+    color: var(--c-on-deep-muted);
+    max-width: 34rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .hero__actions .btn {
+    padding: 1.05rem 1.7rem;
+  }
+
+  .hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 2.75rem 0 0;
+    font-size: 0.95rem;
+    color: var(--c-on-deep);
+  }
+
+  .hero__badges li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .hero__badges :global(svg) {
+    color: var(--c-cyan);
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      align-items: flex-end;
+    }
+
+    .hero__img,
+    .hero :global(.hero__waves) {
+      right: -30%;
+    }
+
+    .hero__img {
+      opacity: 0.45;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(180deg, rgb(8 55 71 / 0.2) 0%, rgb(8 55 71 / 0.9) 60%);
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 1280px) and (min-width: 901px) {
+    .hero__img,
+    .hero :global(.hero__waves) {
+      right: -18%;
+    }
+  }
+
+  /* Intro */
+  .intro__grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+  }
+
+  .intro__media {
+    position: relative;
+  }
+
+  .intro__media img {
+    width: 100%;
+    aspect-ratio: 5 / 5.4;
+    object-fit: cover;
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .intro__live {
+    position: absolute;
+    right: -1.25rem;
+    bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.95);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--c-deep);
+  }
+
+  .intro__spark {
+    width: 110px;
+    height: 32px;
+    color: var(--c-cyan);
+  }
+
+  .intro__live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 0 rgb(34 197 94 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .intro__live-dot {
+      animation: ping 2s ease-out infinite;
+    }
+
+    .intro__spark path {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: draw 3s ease-out 0.4s forwards;
+    }
+  }
+
+  @keyframes ping {
+    70% {
+      box-shadow: 0 0 0 9px rgb(34 197 94 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(34 197 94 / 0);
+    }
+  }
+
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 2.25rem;
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  .checklist li {
+    display: flex;
+    gap: 0.85rem;
+    align-items: flex-start;
+  }
+
+  .checklist__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background: var(--c-cyan-soft);
+    color: var(--c-cyan-ink);
+  }
+
+  @media (max-width: 860px) {
+    .intro__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .intro__media {
+      max-width: 520px;
+    }
+
+    .intro__live {
+      right: 1rem;
+    }
+  }
+
+  /* Steps */
+  .steps {
+    position: relative;
+    background:
+      radial-gradient(80% 120% at 0% 100%, var(--c-deep-3) 0%, transparent 55%),
+      var(--c-deep);
+  }
+
+  .steps__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    counter-reset: none;
+  }
+
+  .steps__item {
+    position: relative;
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .steps__item:hover {
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(0 200 255 / 0.35);
+  }
+
+  .steps__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .steps__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgb(0 200 255 / 0.12);
+    color: var(--c-cyan);
+  }
+
+  .steps__num {
+    font-family: var(--f-head);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: rgb(255 255 255 / 0.14);
+  }
+
+  .steps h3 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .steps p {
+    color: var(--c-on-deep-muted);
+    margin: 0;
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 1020px) {
+    .steps__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .steps__list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Partners */
+  .partners {
+    border-block: 1px solid var(--c-line);
+    padding-block: 2.25rem;
+  }
+
+  .partners__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem 3rem;
+    flex-wrap: wrap;
+  }
+
+  .partners__heading {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    font-family: var(--f-head);
+  }
+
+  .partners__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--c-deep);
+    opacity: 0.75;
+  }
+
+  .partners__list a {
+    color: inherit;
+    text-decoration: none;
+  }
+</style>

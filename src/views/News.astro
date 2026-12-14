@@ -1,0 +1,146 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import NewsCard from '../components/NewsCard.astro';
+import Icon from '../components/Icon.astro';
+import { getPage, getNews } from '../lib/content';
+import { t, href, formatDate, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const d = (await getPage(lang, 'news')).data as { title: string; description?: string; lead?: string };
+const news = await getNews();
+const [featured, ...rest] = news;
+---
+
+<Layout lang={lang} title={d.title} description={d.description}>
+  <PageHero title={d.title} lead={d.lead} />
+  <section class="section">
+    <div class="container">
+      {news.length === 0 && <p>{t(lang, 'news.empty')}</p>}
+      {
+        featured && (
+          <article class="featured" data-reveal>
+            {featured.data.image && (
+              <div class="featured__media">
+                <img src={featured.data.image} alt={featured.data.imageAlt ?? ''} />
+              </div>
+            )}
+            <div class="featured__body">
+              <p class="featured__meta">
+                <time datetime={featured.data.date.toISOString()}>{formatDate(featured.data.date, lang)}</time>
+                {featured.data.lang !== lang && <span class="badge">{t(lang, 'news.otherLang')}</span>}
+              </p>
+              <h2>
+                <a href={href(featured.data.lang, `/news/${featured.id}/`)} class="stretched" hreflang={featured.data.lang}>
+                  {featured.data.title}
+                </a>
+              </h2>
+              <p class="featured__excerpt">{featured.data.description}</p>
+              <span class="link-arrow">
+                {t(lang, 'cta.readMore')} <Icon name="arrow" />
+              </span>
+            </div>
+          </article>
+        )
+      }
+      {
+        rest.length > 0 && (
+          <div class="grid grid--3 news-grid">
+            {rest.map((post, i) => (
+              <NewsCard post={post} lang={lang} index={i} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .featured {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--c-bg-alt);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .featured:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .featured__media {
+    min-height: 320px;
+    overflow: hidden;
+  }
+
+  .featured__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .featured:hover .featured__media img {
+    transform: scale(1.03);
+  }
+
+  .featured__body {
+    padding: clamp(2rem, 4vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .featured__meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    color: var(--c-muted);
+    font-size: 0.9rem;
+  }
+
+  .featured h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  }
+
+  .featured h2 a {
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .featured__excerpt {
+    color: var(--c-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .badge {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--c-cyan-soft);
+    color: var(--c-cyan-ink);
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+
+  .news-grid {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  @media (max-width: 860px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+
+    .featured__media {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

@@ -1,0 +1,201 @@
+---
+import Icon from './Icon.astro';
+import site from '../content/settings/site.json';
+import { getServices } from '../lib/content';
+import { t, href, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  altHref: string;
+}
+
+const { lang, altHref } = Astro.props;
+const services = await getServices(lang);
+const year = new Date().getFullYear();
+const address = lang === 'is' ? site.address : site.addressEn;
+
+const company = [
+  { label: t(lang, 'nav.about'), path: '/about/' },
+  { label: t(lang, 'nav.team'), path: '/team/' },
+  { label: t(lang, 'nav.news'), path: '/news/' },
+  { label: t(lang, 'nav.faq'), path: '/faq/' },
+  { label: t(lang, 'footer.equality'), path: '/equality-and-sustainability/' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href={href(lang, '/')} aria-label="SonoMicro">
+          <img src="/images/brand/logo.png" alt="SonoMicro" width="1024" height="185" />
+        </a>
+        <p>{t(lang, 'footer.tagline')}</p>
+        {
+          site.linkedin && (
+            <a href={site.linkedin} class="site-footer__social" aria-label="LinkedIn" rel="noopener">
+              <Icon name="linkedin" />
+            </a>
+          )
+        }
+      </div>
+
+      <div class="site-footer__col">
+        <h2>{t(lang, 'footer.services')}</h2>
+        <ul>
+          {
+            services.map(({ entry, slug }) => (
+              <li>
+                <a href={href(lang, `/services/${slug}/`)}>{entry.data.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2>{t(lang, 'footer.company')}</h2>
+        <ul>
+          {
+            company.map((item) => (
+              <li>
+                <a href={href(lang, item.path)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h2>{t(lang, 'footer.contact')}</h2>
+        <ul class="site-footer__contact">
+          <li>
+            <Icon name="mail" size={18} />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <Icon name="phone" size={18} />
+            <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
+          </li>
+          <li>
+            <Icon name="pin" size={18} />
+            <a href={site.mapLink} rel="noopener">{address}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {site.companyName}</p>
+      <div class="site-footer__bottom-links">
+        <a href={href(lang, '/privacy/')}>{t(lang, 'footer.privacy')}</a>
+        <a href={altHref} hreflang={lang === 'is' ? 'en' : 'is'}>{t(lang, 'nav.switch')}</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    background: var(--c-deep-2);
+    color: var(--c-on-deep-muted);
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    font-size: 0.97rem;
+    overflow: hidden;
+  }
+
+  .site-footer a {
+    color: var(--c-on-deep);
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    color: var(--c-cyan);
+  }
+
+  .site-footer__top {
+    display: grid;
+    grid-template-columns: 1.4fr repeat(3, 1fr);
+    gap: 2.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .site-footer__brand img {
+    height: 32px;
+    width: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .site-footer__brand p {
+    max-width: 32ch;
+  }
+
+  .site-footer__social {
+    display: inline-flex;
+    margin-top: 0.5rem;
+  }
+
+  .site-footer h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--c-on-deep-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .site-footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .site-footer__contact li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+  }
+
+  .site-footer__contact :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--c-cyan);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    font-size: 0.88rem;
+  }
+
+  .site-footer__bottom p {
+    margin: 0;
+  }
+
+  .site-footer__bottom-links {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .site-footer__top {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .site-footer__top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

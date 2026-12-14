@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  icon: 'sensor' | 'cloud' | 'chip';
+  url: string;
+  cta: string;
+  index?: number;
+}
+
+const { title, summary, icon, url, cta, index = 0 } = Astro.props;
+---
+
+<article class="card service-card" data-reveal style={`--reveal-delay:${index * 0.08}s`}>
+  <span class="service-card__icon"><Icon name={icon} size={28} /></span>
+  <h3><a href={url} class="stretched">{title}</a></h3>
+  <p>{summary}</p>
+  <span class="link-arrow">{cta} <Icon name="arrow" /></span>
+</article>
+
+<style>
+  .service-card {
+    padding: clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  .service-card__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1.5rem;
+    border-radius: 16px;
+    background: var(--c-cyan-soft);
+    color: var(--c-cyan-ink);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .service-card:hover .service-card__icon {
+    background: var(--c-deep);
+    color: var(--c-cyan);
+  }
+
+  .service-card h3 a {
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+
+  .service-card p {
+    color: var(--c-muted);
+    flex: 1;
+  }
+
+  .service-card .link-arrow {
+    margin-top: 0.5rem;
+  }
+</style>
