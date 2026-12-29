@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { getServices } from '../lib/content';
 import { t, href, stripLang, type Lang } from '../i18n/ui';
+import site from '../content/settings/site.json';
 
 interface Props {
   lang: Lang;
@@ -74,6 +75,7 @@ const nav = [
           <Icon name="globe" size={18} />
           {t(lang, 'nav.switch')}
         </a>
+        <a href={site.portalUrl} class="btn btn--ghost site-nav__portal">{t(lang, 'nav.portal')}</a>
         <a href={href(lang, '/contact/')} class="btn site-nav__cta">{t(lang, 'nav.contact')}</a>
       </div>
     </nav>
@@ -137,6 +139,10 @@ const nav = [
     gap: 2rem;
   }
 
+  .site-header__logo {
+    flex: none;
+  }
+
   .site-header__logo img {
     height: 30px;
     width: auto;
@@ -163,6 +169,7 @@ const nav = [
 
   .site-nav__link {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.25rem;
     padding: 0.55rem 0.85rem;
@@ -278,6 +285,7 @@ const nav = [
 
   .site-nav__lang {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.4rem;
     color: rgb(255 255 255 / 0.8);
@@ -290,9 +298,20 @@ const nav = [
     color: #fff;
   }
 
-  .site-nav__cta {
+  .site-nav__cta,
+  .site-nav__portal {
+    white-space: nowrap;
     padding: 0.7rem 1.2rem;
     font-size: 0.95rem;
+  }
+
+  .site-nav__portal {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.45);
+  }
+
+  .site-nav__portal:hover {
+    border-color: #fff;
   }
 
   .site-header__toggle {
@@ -321,9 +340,17 @@ const nav = [
     display: block;
   }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 1200px) {
     .site-header__toggle {
       display: inline-flex;
+    }
+
+    /* A backdrop-filter would make the header the containing block of the
+       fixed menu below, shrinking the open menu to the header's height. */
+    .site-header.is-open {
+      background: var(--c-deep-2);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .site-nav {
@@ -413,7 +440,8 @@ const nav = [
       align-items: stretch;
     }
 
-    .site-nav__cta {
+    .site-nav__cta,
+    .site-nav__portal {
       padding: 1rem;
     }
 

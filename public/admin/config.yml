@@ -285,3 +285,4 @@ collections:
           - { label: Address (English), name: addressEn, widget: string }
           - { label: Map link, name: mapLink, widget: string }
           - { label: LinkedIn page, name: linkedin, widget: string, required: false }
+          - { label: Customer portal (My page) address, name: portalUrl, widget: string }

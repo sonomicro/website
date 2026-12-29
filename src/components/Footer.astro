@@ -88,6 +88,7 @@ const company = [
     <div class="site-footer__bottom">
       <p>© {year} {site.companyName}</p>
       <div class="site-footer__bottom-links">
+        <a href={site.portalUrl}>{t(lang, 'nav.portal')}</a>
         <a href={href(lang, '/privacy/')}>{t(lang, 'footer.privacy')}</a>
         <a href={altHref} hreflang={lang === 'is' ? 'en' : 'is'}>{t(lang, 'nav.switch')}</a>
       </div>
