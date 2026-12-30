@@ -23,12 +23,15 @@ const address = lang === 'is' ? site.address : site.addressEn;
         class="contact__form"
         name="contact"
         method="POST"
-        action={href(lang, '/thanks/')}
-        data-netlify="true"
-        netlify-honeypot="bot-field"
+        action="/api/contact"
       >
-        <input type="hidden" name="form-name" value="contact" />
+        <!-- Sent as email by the server's API (meter-mgt-portal-website,
+             server/src/routes/website.ts), which then opens the thanks page,
+             or this page again with ?error=1. -->
         <input type="hidden" name="language" value={lang} />
+        <p class="contact__error" role="alert" hidden data-contact-error>
+          {t(lang, 'contact.error')} <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
         <p class="visually-hidden">
           <label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
         </p>
@@ -90,7 +93,26 @@ const address = lang === 'is' ? site.address : site.addressEn;
   </section>
 </Layout>
 
+<script>
+  if (new URLSearchParams(location.search).has('error')) {
+    document.querySelector<HTMLElement>('[data-contact-error]')!.hidden = false;
+  }
+</script>
+
 <style>
+  .contact__error {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: #fdecec;
+    color: #8a1c1c;
+    font-weight: 500;
+  }
+
+  .contact__error a {
+    color: inherit;
+  }
+
   .contact {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

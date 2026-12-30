@@ -1,6 +1,6 @@
 # sonomicro.com
 
-Bilingual (Icelandic / English) website for SonoMicro, built with [Astro](https://astro.build) and edited through [Decap CMS](https://decapcms.org). Hosted on Netlify.
+Bilingual (Icelandic / English) website for SonoMicro, built with [Astro](https://astro.build) and edited through [Decap CMS](https://decapcms.org). Hosted on the company's Linode server, next to the meter portal.
 
 ## Run locally
 
@@ -38,9 +38,29 @@ npm run preview      # serve dist/ locally
 
 Icelandic is served at `/`, English at `/en/`. A service or team member must use the same file name in both language folders for the language switcher to link them. News posts are listed on both language versions; posts in the other language get a small language badge.
 
-## Deploying on Netlify
+## Hosting
 
-1. Create a Netlify site from this GitHub repository. Build settings come from `netlify.toml`.
-2. **Forms:** the contact form uses Netlify Forms. Enable form detection under *Site configuration > Forms* and add an email notification to receive submissions.
-3. **CMS login:** in `public/admin/config.yml` set `backend.repo` to this repository (`owner/name`). Then in Netlify go to *Site configuration > Access & security > OAuth*, install the GitHub provider with a GitHub OAuth app (callback URL `https://api.netlify.com/auth/done`). Editors log in at `/admin/` with a GitHub account that has write access to the repository; each save is a commit, and Netlify rebuilds the site automatically.
-4. Point the `sonomicro.com` DNS at Netlify. `public/_redirects` maps the old site's URLs to the new ones.
+The site runs as a small container (`Dockerfile`: Astro build, served by
+Caddy) on the Linode server that also runs the meter portal
+(`mypage.sonomicro.com`). The portal's Caddy owns ports 80/443, gets the
+certificates and forwards `www.sonomicro.com` (and `sonomicro.com`, redirected
+to www) to this container over the shared `sonomicro-web` network. The server
+setup is in the portal repository, `deploy/README.md`, "The company website".
+
+- **Deploys:** every push to `main`, including the CMS's commits, runs
+  `.github/workflows/deploy.yml`, which runs `deploy.sh` on the server over
+  SSH: pull and rebuild. A failed build leaves the running site as it is. By
+  hand: `/opt/sonomicro-website/deploy.sh` on the server.
+- **Contact form:** posts to `/api/contact`, which the portal's API sends as
+  email to `contact@sonomicro.com` (SMTP settings in the portal's
+  `deploy/.env`), then opens `/thanks/`, or `/contact/?error=1` if sending
+  failed.
+- **CMS login:** `/admin/` signs editors in with GitHub through
+  `/api/cms/auth` on the portal's API (a GitHub OAuth app, callback URL
+  `https://www.sonomicro.com/api/cms/callback`). Editors need write access to
+  this repository; each save is a commit, which deploys the site.
+- **Old addresses:** `public/_redirects` maps the old site's URLs to the new
+  ones; `scripts/caddy-redirects.mjs` turns it into Caddy rules at build time.
+- **Try the container locally:** `docker network create sonomicro-web`, then
+  `docker compose up -d --build`; it is reachable only through a Caddy on that
+  network (the portal's).
