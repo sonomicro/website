@@ -1,0 +1,9 @@
+.git
+.github
+.astro
+.netlify
+.env
+.env.*
+dist
+node_modules
+graphify-out

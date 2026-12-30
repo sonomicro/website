@@ -1,5 +1,6 @@
 ---
-// Decap CMS editor. Configuration lives in public/admin/config.yml.
+// Decap CMS editor. Configuration lives in public/admin/config.yml; base_url
+// is set below.
 ---
 
 <!doctype html>
@@ -13,6 +14,14 @@
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
   </head>
   <body>
+    <script is:inline>
+      window.CMS_MANUAL_INIT = true;
+    </script>
     <script is:inline src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+    <script is:inline>
+      // Sign in through this site's own /api/cms/auth (see config.yml), on
+      // whatever address the site is opened at.
+      CMS.init({ config: { backend: { base_url: location.origin } } });
+    </script>
   </body>
 </html>

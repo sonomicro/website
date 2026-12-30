@@ -1,0 +1,18 @@
+# The website on the Linode server, next to the meter portal. Caddy in the
+# portal's stack (meter-mgt-portal-website/deploy) owns ports 80/443, gets the
+# certificates and forwards the website's domain to this container over the
+# shared "sonomicro-web" network, which the portal's stack creates: start that
+# one first.
+#
+#   docker compose up -d --build      (or ./deploy.sh)
+services:
+  website:
+    build: .
+    restart: unless-stopped
+    networks:
+      - web
+
+networks:
+  web:
+    name: sonomicro-web
+    external: true

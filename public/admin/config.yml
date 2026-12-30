@@ -7,8 +7,10 @@ backend:
   name: github
   repo: sonomicro/website
   branch: main
-  base_url: https://api.netlify.com
-  auth_endpoint: auth
+  # Editors sign in with GitHub through the server's API (/api/cms/auth,
+  # meter-mgt-portal-website server/src/routes/website.ts). base_url is set
+  # to the page's own address in src/pages/admin/index.astro.
+  auth_endpoint: api/cms/auth
 
 local_backend: true
 

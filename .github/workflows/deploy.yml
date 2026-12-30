@@ -1,0 +1,33 @@
+# Deploys the website to the Linode server after every push to main,
+# including the commits the CMS makes. The server's SSH key entry only lets
+# this key run /opt/sonomicro-website/deploy.sh (README, "Hosting").
+#
+# Repository secrets: DEPLOY_HOST (the server's IP), DEPLOY_SSH_KEY (the
+# private key) and DEPLOY_KNOWN_HOSTS (ssh-keyscan of the server).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Deploy on the server
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "root@$HOST" deploy
