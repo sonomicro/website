@@ -2,6 +2,22 @@
 
 Bilingual (Icelandic / English) website for SonoMicro, built with [Astro](https://astro.build) and edited through [Decap CMS](https://decapcms.org). Hosted on the company's Linode server, next to the meter portal.
 
+## Tech stack
+
+| Part | Used for |
+| --- | --- |
+| [Astro 6](https://astro.build) (Node 22, TypeScript) | Builds static HTML from `.astro` templates and content files; no client-side framework |
+| Astro i18n | Icelandic at `/`, English at `/en/` |
+| Astro content collections | Content as Markdown/JSON in `src/content/` |
+| `@astrojs/sitemap` | `sitemap.xml` with both languages linked |
+| Plain CSS (`src/styles/global.css`) | Styling; Inter and Manrope fonts self-hosted via Fontsource |
+| [Decap CMS 3](https://decapcms.org) | Content editing at `/admin/`; saves are commits to `main` |
+| GitHub OAuth | CMS sign-in, through the portal API's `/api/cms/*` |
+| Docker + Caddy | `node:22-alpine` builds the site, `caddy:2-alpine` serves it |
+| Portal Caddy | Shared front door on 80/443: HTTPS certificates, `sonomicro.com` → `www`, `/api/*` → portal API |
+| Portal API (Node, Hono, nodemailer) | `/api/contact`: the contact form, sent via Google Workspace SMTP |
+| GitHub Actions | Deploys on every push to `main` (`.github/workflows/deploy.yml` → `deploy.sh` over SSH) |
+
 ## Run locally
 
 Requires Node 22.12+.
