@@ -1,7 +1,7 @@
 ---
 title: Persónuvernd og skilmálar
 description: Hvernig SonoMicro fer með persónuupplýsingar sem berast í gegnum vefinn.
-updated: 2026-12-14
+updated: 2026-12-31
 ---
 ## Hver við erum
 
@@ -16,7 +16,7 @@ Við notum hvorki vefgreiningu, auglýsingarakningu né vafrakökur á vefnum.
 
 ## Vinnsluaðilar og varðveisla
 
-Vefurinn og fyrirspurnarformið eru hýst hjá Netlify, Inc., sem geymir innsendar fyrirspurnir fyrir okkar hönd. Netlify kann að vinna gögn utan EES á grundvelli staðlaðra samningsákvæða ESB. Við seljum hvorki né deilum upplýsingum þínum með öðrum.
+Vefurinn keyrir á okkar eigin netþjóni sem hýstur er hjá Akamai Technologies (Linode) í Bretlandi, en ESB viðurkennir að þar sé tryggð fullnægjandi persónuvernd. Skilaboð sem send eru í gegnum fyrirspurnarformið eru ekki geymd á vefnum heldur áframsend með tölvupósti í pósthólf okkar, sem hýst er hjá Google (Google Workspace). Í tölvupóstinum kemur einnig fram IP-talan sem skilaboðin voru send frá, og notum við hana eingöngu til að koma í veg fyrir misnotkun á forminu. Við seljum hvorki né deilum upplýsingum þínum með öðrum.
 
 Fyrirspurnum sem ekki hafa leitt til viðskiptasambands er eytt innan 24 mánaða.
 

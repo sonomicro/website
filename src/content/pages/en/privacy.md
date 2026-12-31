@@ -1,7 +1,7 @@
 ---
 title: Privacy and terms
 description: How SonoMicro handles personal data submitted through this website.
-updated: 2026-12-14
+updated: 2026-12-31
 ---
 ## Who we are
 
@@ -16,7 +16,7 @@ We do not use analytics, advertising trackers or cookies on this website.
 
 ## Processors and storage
 
-The website and its contact form are hosted by Netlify, Inc., which stores form submissions on our behalf. Netlify may process data outside the EEA under the EU Standard Contractual Clauses. We do not sell or share your data with anyone else.
+The website runs on our own server, hosted by Akamai Technologies (Linode) in the United Kingdom, a country the EU recognises as providing adequate data protection. Messages sent through the contact form are not stored on the website: they are forwarded by email to our mailbox, which is hosted by Google (Google Workspace). The email also includes the IP address the message was sent from, which we use only to prevent abuse of the form. We do not sell or share your data with anyone else.
 
 We delete enquiries that have not led to a business relationship within 24 months.
 
